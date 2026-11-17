@@ -14,7 +14,7 @@ const createUserController=async(req:Request,res:Response)=>{
     } catch (error: any) {
         res.status(500).json({
             success:false,
-            message:"Error creating specialty",
+            message:"Error creating Doctor",
             error:error.message
         })
     }

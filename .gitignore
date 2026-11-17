@@ -3,7 +3,7 @@ node_modules
 .end.*
 !.env.example
 dist
-/src/generated/prisma
+/src/generated
 .agents/
 .claude/
 .postman/

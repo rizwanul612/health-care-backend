@@ -7,6 +7,11 @@ model Patient {
     address String?
     isDeleted Boolean @default(false)
     deletedAt DateTime?
+    appointments      Appointment[]
+    prescriptions     Prescription[]
+    medicalReports    MedicalReport[]
+    reviews           Review[]
+    patientHealthData PatientHealthData?
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
     userId String @unique
