@@ -1,80 +1,95 @@
-import express, { application, Application, NextFunction, Request, Response } from "express";
+import express, { Application, NextFunction, Request, Response } from "express";
+import path from "path";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import { z } from "zod";
+import { toNodeHandler } from "better-auth/node";
+import cron from "node-cron";
 import { IndexRouters } from "./app/routes";
 import { envVers } from "./config/env";
-import z, { string } from "zod";
-import cookieParser from "cookie-parser";
-import path from "path";
-import { toNodeHandler } from "better-auth/node";
 import { auth } from "./app/lib/auth";
-import cors from "cors"
+import { deleteFileFromCloudinary } from "./config/cloudinary.config";
+import qs from "qs";
+import { PaymentController } from "./app/module/payment/payment.controller";
+import { AppointmentService } from "./app/module/appointment/appointment.service";
+
 
 const app: Application = express();
+//query parser for query builder search,filter,pagination,sort order etc
+app.set("query parser", (str : string) => qs.parse(str));
+// View engine setup (EJS for Google login)
+app.set("view engine", "ejs");
+app.set("views", path.resolve(process.cwd(), "src/app/templates"));
 
+//stripe payment getway
+ app.post("/webhook", express.raw({ type: "application/json" }), PaymentController.handleStripeWebhookEvent)
 
-//ejs setup for google login
-app.set("view engine","ejs");
-app.set("views",path.resolve(process.cwd(),`src/app/templates`))
-//
-app.use(cors({
-    origin : [envVers.FRONTEND_URL, envVers.BETTER_AUTH_URL, "http://localhost:3000", "http://localhost:5000"],
-    credentials : true,
-    methods : ["GET", "POST", "PUT", "DELETE", "PATCH"],
-    allowedHeaders : ["Content-Type", "Authorization"]
-}))
-app.use("/api/auth",toNodeHandler(auth)) //better auth google login
-//
-// Enable URL-encoded form data parsing
-app.use(express.urlencoded({ extended: true }));
+// CORS configuration
+app.use(
+  cors({
+    origin: [
+      envVers.FRONTEND_URL,
+      envVers.BETTER_AUTH_URL,
+      "http://localhost:3000",
+      "http://localhost:5000",
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+//auto schedule cancel in between certain week,date,month,hour,minute
+cron.schedule("*/25 * * * *", async () => {
+    try {
+        console.log("Running cron job to cancel unpaid appointments...");
+        await AppointmentService.cancelUnpaidAppointments();
+    } catch (error : any) {
+        console.error("Error occurred while canceling unpaid appointments:", error.message);    
+    }
+})
+// Better Auth handler (placed before express.json() as required by Better Auth)
+app.use("/api/auth", toNodeHandler(auth));
 
-// Middleware to parse JSON bodies
+// Body & Cookie parsers
 app.use(express.json());
-app.use(cookieParser())
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-app.use("/api/v1",IndexRouters)
-//
+// Application routes
+app.use("/api/v1", IndexRouters);
 
-// app.use('/api/v1/specialties', SpecialtyRoutes);
-//
-//gloval error handler
-interface TErrorSources{
-    path:string;
-    message:string;
+// Global Error Handler
+interface TErrorSources {
+  path: string;
+  message: string;
 }
 
-// app.use((err:any,req:Request,res:Response,next:NextFunction)=>{
-//     if(envVers.NODE_ENV==='development'){
-//           console.log("Error From Global ERROR",err)
-//     }
-// //zod error start
-//     const errorSource: TErrorSources[]=[]
-//     let statusCode ;
-//     let message = "Internal server Error1";
-
-//     if (err instanceof z.ZodError){
-//         statusCode =400;
-//         message= "Zod validation Error";
-//         err.issues.forEach(issue=>{
-//             errorSource.push({
-//                 path: issue.path.join(" => ") || "unknown",
-//                 message: issue.message as  string
-//             })
-           
-//         })
-//     }
-//     // zod end
-//     res.status(500).json({
-//         success:false,
-//         message:'Internal Server Error',
-//         error:envVers.NODE_ENV==='development'?err:undefined,
-//         errorSource
-//     })
-// })
-//not found page global
-
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+app.use(async (err: any, req: Request, res: Response, next: NextFunction) => {
+  
+  
   if (envVers.NODE_ENV === "development") {
-    console.log("Error From Global ERROR", err);
+    console.error("Error From Global Error Handler:", err);
+  }
+
+  // Cleanup uploaded Cloudinary files if an error occurs
+  try {
+    if (req.file) {
+      await deleteFileFromCloudinary(req.file.path);
+    }
+
+    if (req.files) {
+      if (Array.isArray(req.files) && req.files.length > 0) {
+        const imageUrls = req.files.map((file) => file.path);
+        await Promise.all(imageUrls.map((url) => deleteFileFromCloudinary(url)));
+      } else if (typeof req.files === "object") {
+        // Handles Multer upload.fields() where req.files is a dictionary of arrays
+        const filesArray = Object.values(req.files).flat();
+        const imageUrls = filesArray.map((file) => file.path);
+        await Promise.all(imageUrls.map((url) => deleteFileFromCloudinary(url)));
+      }
+    }
+  } catch (cleanupError) {
+    console.error("Failed to delete files from Cloudinary:", cleanupError);
   }
 
   const errorSource: TErrorSources[] = [];
@@ -83,19 +98,22 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
 
   if (err instanceof z.ZodError) {
     statusCode = 400;
-    message = "Zod validation Error";
+    message = "Zod Validation Error";
     err.issues.forEach((issue) => {
       errorSource.push({
         path: issue.path.join(" => ") || "unknown",
-        message: issue.message as string,
+        message: issue.message,
       });
     });
   } else if (err instanceof Error) {
-    // Check for auth keywords if no statusCode is attached
-    if (message.toLowerCase().includes("unauthorized") || message.toLowerCase().includes("accesstoken")) {
-      statusCode = 401;
-    } else if (message.toLowerCase().includes("forbidden") || message.toLowerCase().includes("forbodden")) {
-      statusCode = 403;
+    // Only infer status code from message if a custom statusCode wasn't already set
+    if (!(err as Error & { statusCode?: number }).statusCode) {
+      const lowerMsg = message.toLowerCase();
+      if (lowerMsg.includes("unauthorized") || lowerMsg.includes("accesstoken")) {
+        statusCode = 401;
+      } else if (lowerMsg.includes("forbidden")) {
+        statusCode = 403;
+      }
     }
 
     errorSource.push({
@@ -107,19 +125,22 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   res.status(statusCode).json({
     success: false,
     message,
-    error: envVers.NODE_ENV === "development" ? { name: err.name, message: err.message } : undefined,
+    error:
+      envVers.NODE_ENV === "development"
+        ? { name: err.name, message: err.message, stack: err.stack }
+        : undefined,
     errorSource,
   });
 });
 
 
-app.use((req:Request,res:Response)=>{
-    
-    res.status(404).json({
-        success:false,
-        message:`Route Not Found`,
-        // message:`Route Not Found at ${req.originalUrl}`,
-    
-    })
-})
+// 404 Not Found Handler
+app.use((req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    message: `Route Not Found at ${req.originalUrl}`,
+  });
+});
+// app.use(globalErrorHandler)
+// app.use(notFound)
 export default app;

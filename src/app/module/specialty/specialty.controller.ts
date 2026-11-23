@@ -1,9 +1,13 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { specialtyService } from "./specialty.service";
 
-const createSpecialtyController=async(req:Request,res:Response)=>{
+const createSpecialtyController=async(req:Request,res:Response,next:NextFunction)=>{
     try{
-        const payload=req.body;
+        const payload={
+            ...req.body,
+            icon: req.file?.path
+        }
+        console.log(payload)
         const result=await specialtyService.createSpecialtyService(payload);
         res.status(201).json({
             success:true,
@@ -15,9 +19,30 @@ const createSpecialtyController=async(req:Request,res:Response)=>{
             success:false,
             message:"Error creating specialty",
             error:error.message
+            
         })
+        next(error)// next error is importent for global error file uploading cloudinary
     }
 }
+
+// or use without  next(error) so, add globalerror plugin at app.ts const createSpecialty = catchAsync(
+//     async (req: Request, res: Response) => {
+//         console.log(req.body);
+//         console.log(req.file);
+//         const payload = {
+//             ...req.body,
+//             icon : req.file?.path
+//         };
+//         const result = await SpecialtyService.createSpecialty(payload);
+//         sendResponse(res, {
+//             httpStatusCode: 201,
+//             success: true,
+//             message: 'Specialty created successfully',
+//             data: result
+//         });
+//     }
+// )
+
 
 const getAllSpecialtyController=async(req:Request,res:Response)=>{
     try{

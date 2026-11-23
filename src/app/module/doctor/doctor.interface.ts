@@ -1,18 +1,24 @@
+//import { Gender } from "../../../generated/prisma/enums";
+
 import { Gender } from "../../../generated/prisma/enums";
 
+export interface IUpdateDoctorSpecialtyPayload {
+    specialtyId: string;
+    shouldDelete?: boolean;
+}
 export interface IUpdateDoctorPayload {
-    name:string;
-            email?:string;
-            profilePhoto?: string | null;
-            contactNumber?: string | null;
-            address?: string | null;
-            registrationNumber?: string;
-            experiance?: number;
-            gender?: Gender;
-            appointmentFee?: number;
-            qualification?: string;
-            currentWorkingPlace?: string;
-            designation?: string;
-           
-        }
-        
+    doctor?: {
+        name?: string;
+        profilePhoto?: string;
+        contactNumber?: string;
+        address?: string;
+        experiance?: number
+        registrationNumber?: string;
+        gender?: Gender;
+        appointmentFee?: number;
+        qualification?: string;
+        currentWorkingPlace?: string;
+        designation?: string;
+    },
+    doctorSpecialty?: IUpdateDoctorSpecialtyPayload[];
+}

@@ -85,6 +85,16 @@ export const auth = betterAuth({
                         email,
                     }
                   })
+
+                   if(!user){
+                    console.error(`User with email ${email} not found. Cannot send verification OTP.`);
+                    return;
+                   }
+
+                   if(user && user.role === Role.SUPER_ADMIN){
+                    console.log(`User with email ${email} is a super admin. Skipping sending verification OTP.`);
+                    return;
+                   }
                   
                   if(user && !user.emailVerified){
                     sendEmail({
@@ -122,11 +132,11 @@ export const auth = betterAuth({
         })
     ],
   session:{
-    expiresIn:60*60*60*24,
-    updateAge:60*60*60*24,
+    expiresIn:60*60*60*24, //1 day in seconds
+    updateAge:60*60*60*24, //1 day in seconds
     cookieCache:{
       enabled:true,
-      maxAge:60*60*60*24,
+      maxAge:60*60*60*24, //1 day in seconds
     }
   },
   // google loging

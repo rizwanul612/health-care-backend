@@ -39,7 +39,7 @@ model DoctorSpecialty{
 
     doctor Doctor @relation(fields: [doctorId], references: [id],onDelete:Cascade, onUpdate:Cascade )
     specialty Specialty @relation(fields: [specialtyId], references: [id],onDelete:Cascade, onUpdate:Cascade )
-    @@unique([doctorId,specialtyId])
+    @@unique([doctorId,specialtyId]) //same speciality not to incluse 2nd time of a doctor
 //    jdi speciality delete kore dy tahole doctor specility delete hobe
     @@index([doctorId],name:"doctorsprcialty_doctorId")
     @@index([specialtyId],name:"doctorsprcialty_specialtyId")

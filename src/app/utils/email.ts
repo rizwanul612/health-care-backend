@@ -1,8 +1,9 @@
 import nodemailer from "nodemailer";
 import { envVers } from "../../config/env";
-import { AppError } from "../../customErrorHandler/throwError";
+//import { AppError } from "../../customErrorHandler/throwError";
 import path from "path";
 import ejs from "ejs"
+import AppError from "../../customErrorHandler/throwError";
 
 
 // Create a transporter using SMTP

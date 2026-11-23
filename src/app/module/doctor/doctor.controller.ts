@@ -1,24 +1,102 @@
+
+
 import { Request, Response } from "express";
-import { doctorServices } from "./doctor.service";
+import status from "http-status";
+import { IQueryParams } from "../../interfaces/query.interface";
+import { catchAsync } from "../../shared/catchAsync";
+import { DoctorService } from "./doctor.service";
+import { sendResponse } from "../../shared/sendResponce";
 
-const getdoctorController =async(req:Request,res:Response)=>{
-    try{
-      const doctor=await doctorServices.getAllDoctors();
-      res.status(200).json ({
-        success:true,
-        message:`doctor fetch successfull`,
-        data:doctor
-      })
-    } catch(error:any){
-          res.status(500).json({
-            success:false,
-            message: 'Failed To Fetch Doctor',
-            error:error.message
-          })
+const getAllDoctors = catchAsync(
+    async (req: Request, res: Response) => {
+        const query = req.query;
+
+        const result = await DoctorService.getAllDoctors(query as IQueryParams);
+
+        sendResponse(res, {
+            httpStatusCode: status.OK,
+            success: true,
+            message: "Doctors fetched successfully",
+            data: result.data,
+            meta: result.meta,
+        })
     }
-  
-}
+)
 
-export const doctorControllrts ={
-    getdoctorController
-}
+const getDoctorById = catchAsync(
+    async (req: Request, res: Response) => {
+        const { id } = req.params;
+
+        const doctor = await DoctorService.getDoctorById(id as string);
+
+        sendResponse(res, {
+            httpStatusCode: status.OK,
+            success: true,
+            message: "Doctor fetched successfully",
+            data: doctor,
+        })
+    }
+)
+
+const updateDoctor = catchAsync(
+    async (req: Request, res: Response) => {
+        const { id } = req.params;
+        const payload = req.body;
+
+        const updatedDoctor = await DoctorService.updateDoctor(id as string, payload);
+
+        sendResponse(res, {
+            httpStatusCode: status.OK,
+            success: true,
+            message: "Doctor updated successfully",
+            data: updatedDoctor,
+        })
+    }
+)
+
+const deleteDoctor = catchAsync(
+    async (req: Request, res: Response) => {
+        const { id } = req.params;
+
+        const result = await DoctorService.deleteDoctor(id as string);
+
+        sendResponse(res, {
+            httpStatusCode: status.OK,
+            success: true,
+            message: "Doctor deleted successfully",
+            data: result,
+        })
+    }
+)
+
+export const DoctorController = {
+    getAllDoctors,
+    getDoctorById,
+    updateDoctor,
+    deleteDoctor,
+};
+
+// import { Request, Response } from "express";
+// import { doctorServices } from "./doctor.service";
+
+// const getdoctorController =async(req:Request,res:Response)=>{
+//     try{
+//       const doctor=await doctorServices.getAllDoctor();
+//       res.status(200).json ({
+//         success:true,
+//         message:`doctor fetch successfull`,
+//         data:doctor
+//       })
+//     } catch(error:any){
+//           res.status(500).json({
+//             success:false,
+//             message: 'Failed To Fetch Doctor',
+//             error:error.message
+//           })
+//     }
+  
+// }
+
+// export const doctorControllrts ={
+//     getdoctorController
+// }

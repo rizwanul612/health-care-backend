@@ -6,10 +6,13 @@ import { envVers } from "../../../config/env";
 //import { AppError } from "../../../customErrorHandler/throwError";
 import { checkAuth } from "../../../middleware/checkAuthotizationByToken";
 import { Role } from "../../../generated/prisma/enums";
+import { multerUpload } from "../../../config/multer.config";
+import { zodMiddlewareValidateRequest } from "../../../middleware/zodmiddlewarevalidationRequest";
+import { SpecialtyValidation } from "./specialty.validation";
 
 
 const router = Router();
-router.post('/', specialtyControllerObj.createSpecialtyController);
+router.post('/', multerUpload.single("file"), zodMiddlewareValidateRequest(SpecialtyValidation.createSpecialtyZodSchema), specialtyControllerObj.createSpecialtyController);
 // router.get('/',async(req:Request,res:Response,next:NextFunction)=>{
 //     try{
 //          const accessToken= CookieUtils.getCookie(req, 'accessToken');

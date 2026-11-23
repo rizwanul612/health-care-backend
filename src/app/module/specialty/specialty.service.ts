@@ -1,3 +1,4 @@
+import { error } from "node:console"
 import { Specialty } from "../../../generated/prisma/client"
 import { prisma } from "../../lib/prisma"
 

@@ -2,10 +2,10 @@ import { NextFunction, Request, Response } from "express";
 import { CookieUtils } from "../app/utils/cookie";
 import { prisma } from "../app/lib/prisma";
 import { Role, UserStatus } from "../generated/prisma/enums";
-import { AppError } from "../customErrorHandler/throwError";
+//import { AppError } from "../customErrorHandler/throwError";
 import { jwtUtils } from "../app/utils/jwtcreateverifydecode";
 import { envVers } from "../config/env";
-//import AppError from "../customErrorHandler/throwError";
+import AppError from "../customErrorHandler/throwError";
 
 export const checkAuth= (...authRoles:Role[])=>async(req:Request,res:Response,next:NextFunction)=>{
   try{

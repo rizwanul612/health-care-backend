@@ -4,12 +4,12 @@ import { catchAsync } from "../../shared/catchAsync";
 import { sendResponse } from "../../shared/sendResponce";
 import { setTokenUtil } from "better-auth/oauth2";
 import { acccessRefreshTokenUtils } from "../../utils/accessrefreshtoken";
-import { AppError } from "../../../customErrorHandler/throwError";
+//import { AppError } from "../../../customErrorHandler/throwError";
 import status from "http-status";
 import { CookieUtils } from "../../utils/cookie";
 import { envVers } from "../../../config/env";
 import { auth } from "../../lib/auth";
-//import AppError from "../../../customErrorHandler/throwError";
+import AppError from "../../../customErrorHandler/throwError";
 
 
 const registrationControllerPatient = catchAsync(

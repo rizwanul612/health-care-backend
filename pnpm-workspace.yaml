@@ -1,4 +1,5 @@
 allowBuilds:
   '@prisma/engines': false
+  '@stripe/cli': false
   esbuild: false
   prisma: false

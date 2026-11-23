@@ -9,7 +9,8 @@ import { jwtUtils } from "../../utils/jwtcreateverifydecode";
 import { envVers } from "../../../config/env";
 import { JwtPayload } from "jsonwebtoken";
 import { IChangePasswordPayload } from "./auth.interface";
-import { AppError } from "../../../customErrorHandler/throwError";
+import AppError from "../../../customErrorHandler/throwError";
+//import { AppError } from "../../../customErrorHandler/throwError";
 //import AppError from "../../../customErrorHandler/throwError";
 
 interface IRegistrationPayload {

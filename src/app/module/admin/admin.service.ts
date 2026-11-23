@@ -3,7 +3,8 @@ import { UserStatus } from "../../../generated/prisma/enums";
 import { IRequestUser } from "../../interfaces/requestUser.interface";
 import { prisma } from "../../lib/prisma";
 import { IUpdateAdminPayload } from "./admin.interface";
-import { AppError } from "../../../customErrorHandler/throwError";
+import AppError from "../../../customErrorHandler/throwError";
+//import { AppError } from "../../../customErrorHandler/throwError";
 
 const getAllAdmins = async () => {
     const admins = await prisma.admin.findMany({
