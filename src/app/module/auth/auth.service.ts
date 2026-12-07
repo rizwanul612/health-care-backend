@@ -1,6 +1,6 @@
 import status from "http-status";
 //import { AppError } from "../../../customErrorHandler/throwError";
-import { Role,User,UserStatus } from "../../../generated/prisma/browser";
+import { UserStatus } from "../../../generated/prisma/enums";
 import { IRequestUser } from "../../interfaces/requestUser.interface";
 import { auth } from "../../lib/auth";
 import { prisma } from "../../lib/prisma";
